@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# Dataset
+data/*
+!data/.gitkeep
+
+# Database
+db/*
+!db/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# OS
+.DS_Store
+Thumbs.db
