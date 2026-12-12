@@ -188,13 +188,8 @@ recsys-db-project/
 ├── db/                   # hm.duckdb database file (gitignored)
 ├── docs/
 │   ├── daily/            # daily retrospectives (Day01.md ...)
-│   ├── EDA.md
 │   ├── decisions.md      # design & data decisions
-│   ├── experiments.md    # experiment retrospectives
-│   ├── Preprocessing.md
-│   ├── Feature_Engineering.md
-│   ├── Modeling.md
-│   └── Evaluation.md
+│   └── experiments.md    # experiment retrospectives
 ├── notebooks/            # working notebooks (EDA, experiments)
 ├── sql/                  # SQL per data layer (mirrors DB schemas)
 │   ├── 01_raw/           # CSV → raw (load_raw.sql)
