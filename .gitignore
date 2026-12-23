@@ -16,6 +16,10 @@ venv/
 data/*
 !data/.gitkeep
 
+# Kaggle submissions
+submission/*
+!submission/.gitkeep
+
 # Database
 db/*
 !db/.gitkeep
