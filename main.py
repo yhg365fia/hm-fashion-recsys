@@ -7,9 +7,9 @@ VS Code 실행 버튼을 누르면 fold3을 채점한다.
 제출 파일: python main.py --submit popularity_1w
            (submission/popularity_1w.csv로 저장)
 
-점수를 experiments 표에 저장 (sql/experiments.sql 빈칸을 채운 다음부터 가능)
+점수를 experiments 표에 저장
 채점 + 저장: python main.py --save 01_baseline_popularity --note "최근 7일 구매 고객 수 top12"
-캐글 점수:   python main.py --kaggle 01_baseline_popularity --public 0.00748 --private 0.00738 --note "..."
+캐글 점수:   python main.py --kaggle 01_baseline_popularity --public 0.00748 --note "..."
 """
 import argparse
 import sys
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from src.collector.popularity import collect_popular
 from src.db import connect
-from src.evaluation.experiments import load_create_sql, make_row, save_rows
+from src.evaluation.experiments import make_row, save_row
 from src.evaluation.ground_truth import load_ground_truth
 from src.evaluation.metrics import evaluate
 from src.evaluation.periods import PERIODS, SUBMISSION_START, get_target_week
@@ -65,21 +65,15 @@ def main():
     action.add_argument("--kaggle", metavar="실험이름", help="캐글 점수를 experiments 표에 저장")
     parser.add_argument("--note", help="무엇을 바꿨는지 (저장할 때 필요)")
     parser.add_argument("--public", type=float, help="캐글 Public 점수")
-    parser.add_argument("--private", type=float, help="캐글 Private 점수")
     args = parser.parse_args()
 
-    if args.save or args.kaggle:
-        if not args.note:
-            parser.error("저장하려면 --note로 무엇을 바꿨는지 적어주세요")
-        load_create_sql()  # 빈칸이 남아 있으면 채점하기 전에 멈춘다
+    if (args.save or args.kaggle) and not args.note:
+        parser.error("저장하려면 --note로 무엇을 바꿨는지 적어주세요")
 
     if args.kaggle:
-        kaggle_scores = {"kaggle_public": args.public, "kaggle_private": args.private}
-        rows = [make_row(args.kaggle, period, args.note, {"MAP@12": score})
-                for period, score in kaggle_scores.items() if score is not None]
-        if not rows:
-            parser.error("--public이나 --private 점수를 적어주세요")
-        save_rows(rows)
+        if args.public is None:
+            parser.error("--public으로 캐글 점수를 적어주세요")
+        save_row(make_row(args.kaggle, "kaggle_public", args.note, {"MAP@12": args.public}))
         return
 
     with connect() as con:
@@ -89,7 +83,7 @@ def main():
         scores, n_customers = run_evaluation(con, args.period)
 
     if args.save:
-        save_rows([make_row(args.save, args.period, args.note, scores, n_customers)])
+        save_row(make_row(args.save, args.period, args.note, scores, n_customers))
 
 
 if __name__ == "__main__":
